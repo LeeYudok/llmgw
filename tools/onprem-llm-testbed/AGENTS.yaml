@@ -9,10 +9,10 @@ meta:
   description: 'Test harness for on-prem OpenAI-compatible LLM servers (sglang, vLLM, Ollama) in an air-gapped network'
   owner: LeeYudok
   updated: '2026-10-09'
-  repo_url: 'https://github.com/LeeYudok/onprem-llm-testbed'
+  repo_url: 'https://github.com/LeeYudok/llmgw/tree/main/tools/onprem-llm-testbed'
   visibility: public
   tracker: github
-  issue_tracker_url: 'https://github.com/LeeYudok/onprem-llm-testbed/issues'
+  issue_tracker_url: 'https://github.com/LeeYudok/llmgw/issues'
   issue_rule: 'Open an issue first; reference #N in branch, commits and PR (Closes #N)'
   branch_strategy:
     main: 'default branch (renamed from master 2026-10-09). No direct commits'
