@@ -39,6 +39,10 @@ For Chat Completions streams, fallback can occur before the first SSE line. Once
 
 Anthropic Messages, token counting, and MCP are mock functions in the Go source. Their HTTP routes are pending.
 
+## Tools
+
+- [`tools/onprem-llm-testbed/`](tools/onprem-llm-testbed/README.md): on-premises LLM test bed (benchmark harness and air-gapped deployment bundle). Moved from `LeeYudok/onprem-llm-testbed` with its history (#3).
+
 ## Go packages
 
 Use `github.com/leeyudok/llmgw/gateway` to embed the gateway and `github.com/leeyudok/llmgw/config` to load its configuration. Older published revisions exposed the gateway directly at the module root. On the current branch it lives in the `gateway` package.
