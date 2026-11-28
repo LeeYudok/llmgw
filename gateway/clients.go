@@ -48,6 +48,8 @@ type dynamicClient struct {
 	KeyPrefix      string   `json:"key_prefix"` // 키 앞 12자(화면 표시용, 게이트웨이는 쓰지 않는다)
 	Routes         []string `json:"routes"`
 	Passthrough    []string `json:"passthrough"`
+	MCPServers     []string `json:"mcp_servers"`
+	MCPTools       []string `json:"mcp_tools"`
 	RPM            int      `json:"rpm"`
 	MaxConcurrency int      `json:"max_concurrency"`
 	MaxQueue       int      `json:"max_queue"`
@@ -279,8 +281,8 @@ func (d *dynamicClient) load() (loadedClient, error) {
 		return loadedClient{}, fmt.Errorf("class %q (interactive|batch)", d.Class)
 	}
 	c := &config.ClientConfig{
-		Routes: d.Routes, Passthrough: d.Passthrough, RPM: d.RPM, MaxConcurrency: d.MaxConcurrency,
-		MaxQueue: d.MaxQueue, AllowExternal: d.AllowExternal, Class: d.Class,
+		Routes: d.Routes, Passthrough: d.Passthrough, MCPServers: d.MCPServers, MCPTools: d.MCPTools,
+		RPM: d.RPM, MaxConcurrency: d.MaxConcurrency, MaxQueue: d.MaxQueue, AllowExternal: d.AllowExternal, Class: d.Class,
 	}
 	if s := strings.TrimSpace(d.QueueTimeout); s != "" {
 		if err := c.QueueTimeout.UnmarshalText([]byte(s)); err != nil {

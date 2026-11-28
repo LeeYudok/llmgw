@@ -47,6 +47,7 @@ func (g *Gateway) Handler() http.Handler {
 		mux.HandleFunc("GET /admin/state", g.adminState(tok, admit))
 		mux.HandleFunc("POST /admin/providers/{name}/{op}", g.adminProviderOp(tok)) // 수동 조작(llmgw#1)
 		mux.HandleFunc("POST /admin/reload", g.adminReload(tok))
+		mux.HandleFunc("POST /admin/mcp/refresh", g.adminMCPRefresh(tok))
 	}
 	mux.HandleFunc("GET /stats", g.guard(auth.wrap(g.handleStats)))
 	mux.HandleFunc("GET /v1/models", g.guard(auth.wrap(func(w http.ResponseWriter, _ *http.Request, client string) {
@@ -57,6 +58,11 @@ func (g *Gateway) Handler() http.Handler {
 	mux.HandleFunc("POST /v1/responses", g.guard(admit.wrap(auth.wrap(g.handleResponses))))
 	mux.HandleFunc("POST /v1/embeddings", g.guard(admit.wrap(auth.wrap(g.handleEmbeddings))))
 	mux.HandleFunc("/passthrough/{provider}/{path...}", g.guard(admit.wrap(auth.wrap(g.handlePassthrough))))
+	mux.HandleFunc("POST /mcp", withRequestID(g.guard(admit.wrap(auth.wrap(g.handleMCP)))))
+	mux.HandleFunc("GET /mcp", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Allow", "POST")
+		writeErr(w, http.StatusMethodNotAllowed, "method not allowed")
+	})
 	return mux
 }
 
@@ -649,9 +655,11 @@ func (g *Gateway) adminState(token string, admit *inflight) http.HandlerFunc {
 			"active":        g.Active(),
 			"providers":     g.Stats(),
 			"key_sources":   g.KeySources(), // provider → db·env·"" (값 없음, llmgw#37)
-			"inflight":      admit.n.Load(),
-			"max_inflight":  g.cfg.Server.MaxInflight,
-			"shed":          admit.shed.Load(),
+			"inflight":       admit.n.Load(),
+			"max_inflight":   g.cfg.Server.MaxInflight,
+			"shed":           admit.shed.Load(),
+			"mcp_servers":    g.mcp.statusMap(),
+			"mcp_list_calls": g.mcp.listCalls.Load(),
 		})
 	}
 }

@@ -174,7 +174,9 @@ type ClientConfig struct {
 	AllowExternal *bool `toml:"allow_external" yaml:"allow_external"`
 	// Class — "interactive"(기본) 또는 "batch"(llmgw#41). batch 는 provider 의 batch_max_concurrency 몫 안에서만 동시에 돌고,
 	// 혼잡(대기열·대기 시간)으로 밀려도 external step 으로 넘어가지 않으며, priority_field 가 있으면 priority_batch 를 싣는다.
-	Class string `toml:"class" yaml:"class"`
+	Class      string   `toml:"class" yaml:"class"`
+	MCPServers []string `toml:"mcp_servers" yaml:"mcp_servers"` // 허용 MCP 업스트림 서버 목록("*" = 전부, 비우면 없음, llmgw#207)
+	MCPTools   []string `toml:"mcp_tools" yaml:"mcp_tools"`     // MCP 도구 허용·차단(!) 패턴 목록(llmgw#207)
 }
 
 // ExternalAllowed 는 이 클라이언트가 external provider 를 쓸 수 있는지다(allow_external 이 없으면 true).

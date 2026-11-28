@@ -9,3 +9,19 @@ key_optional = true
 
 [routes.chat]
 steps = [{ provider = "local" }]
+
+
+# ── mcp_servers (MCP 게이트웨이, POST /mcp) ───────────────────────────────────
+# [mcp_servers.search]
+# url               = "http://pod-search:8081/mcp"
+# auth              = "none"           # bearer | header | none
+# timeout           = "30s"
+# max_concurrency   = 4
+# list_cache_ttl    = "60s"
+# read_only_default = true
+#
+# [mcp_servers.pg]
+# url               = "http://pod-pg:17920/mcp"
+# auth              = "bearer"         # 토큰은 DB mcp_server_keys 또는 LLMGW_MCP_PG_KEY
+# api_key_env       = "LLMGW_MCP_PG_KEY"
+# read_only_default = true

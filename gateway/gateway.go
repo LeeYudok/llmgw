@@ -161,6 +161,7 @@ type Gateway struct {
 	clients  *clientRegistry       // client 별 설정·게이트·통계(toml + clients_file)
 	keys     *providerKeys         // provider 원래 키 — DB(provider_keys) → api_key_env 순(llmgw#37)
 	policies *toolPolicies         // 클라이언트별 에이전트 도구 정책(DB 모드만, nil 이면 전부 observe — llmgw#92)
+	mcp      *mcpState             // MCP 게이트웨이 업스트림 상태·키(llmgw#207)
 	hc       *http.Client
 	log      *requestLog
 	db       *gorm.DB // server.database_url_env 가 가리키는 DB(없으면 nil — 파일 모드). llm#126
@@ -253,6 +254,11 @@ func newGateway(cfg *config.Config, clock func() time.Time) (*Gateway, error) {
 	}
 	g.clients = newClientRegistry(cfg.Clients, cfg.Server.ClientsFile, g.db)
 	g.policies = newToolPolicies(g.db)
+	mcpSt, err := newMCPState(cfg, g.db)
+	if err != nil {
+		return nil, err
+	}
+	g.mcp = mcpSt
 	trusted := cfg.Server.TrustedProxies
 	if trusted == nil {
 		trusted = defaultTrustedProxies

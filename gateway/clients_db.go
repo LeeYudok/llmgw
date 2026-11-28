@@ -3,6 +3,7 @@ package gateway
 import (
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/leeyudok/llmgw/store"
@@ -71,7 +72,22 @@ func dynamicFromKey(k store.ClientKey) dynamicClient {
 	return dynamicClient{
 		ExpiresAt: expires,
 		Name:      k.Name, KeyHash: k.KeyHash, KeyPrefix: k.KeyPrefix, Routes: []string(k.Routes), Passthrough: []string(k.Passthrough),
+		MCPServers: splitCSV(k.MCPServers), MCPTools: splitCSV(k.MCPTools),
 		RPM: k.RPM, MaxConcurrency: k.MaxConcurrency, MaxQueue: k.MaxQueue, QueueTimeout: k.QueueTimeout,
 		AllowExternal: &allow, Class: k.Class, Disabled: k.Disabled, CreatedAt: k.CreatedAt.In(kstLoc).Format(logTSLayout), Note: k.Note,
 	}
+}
+
+func splitCSV(s string) []string {
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
+	parts := strings.Split(s, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
