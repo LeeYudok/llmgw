@@ -12,6 +12,13 @@ go build -o llmgw ./cmd/llmgw
 ./llmgw -config llmgw.example.toml serve
 ```
 
+To test locally without an upstream LLM server or config file, use `-echo`:
+
+```sh
+./llmgw -echo -addr 127.0.0.1:17903 serve
+./llmgw -echo call -route echo "hello echo"
+```
+
 In another terminal, check the gateway and send a request.
 
 ```sh

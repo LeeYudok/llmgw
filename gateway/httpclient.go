@@ -23,5 +23,5 @@ func newUpstreamClient() *http.Client {
 	t.MaxIdleConns = upstreamMaxIdleConns
 	t.MaxIdleConnsPerHost = upstreamMaxIdleConnsPerHost
 	t.IdleConnTimeout = upstreamIdleConnTimeout
-	return &http.Client{Transport: t}
+	return &http.Client{Transport: echoRoutingTransport{base: t}}
 }

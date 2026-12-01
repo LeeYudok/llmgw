@@ -41,8 +41,10 @@ func main() {
 	home, _ := os.UserHomeDir()
 	cfgPath := flag.String("config", "llmgw.toml", "설정 파일(.toml/.yaml)")
 	envPath := flag.String("env", filepath.Join(home, ".llmgw.env"), "KEY=VALUE 파일(환경변수에 없는 키만 채움, 없으면 무시)")
+	echoMode := flag.Bool("echo", false, "내장 에코 프로바이더 활성화(설정 파일 없이도 기동·테스트 가능)")
+	addrOverride := flag.String("addr", "", "서버 바인드 주소 덮어쓰기(예: 127.0.0.1:17903)")
 	flag.Usage = func() {
-		fmt.Fprintln(os.Stderr, "사용: llmgw [-config f] [-env f] call|embed|serve|burst|import-clients|import-log|check ...")
+		fmt.Fprintln(os.Stderr, "사용: llmgw [-config f] [-env f] [-echo] [-addr a] call|embed|serve|burst|import-clients|import-log|check ...")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -51,9 +53,33 @@ func main() {
 		os.Exit(2)
 	}
 	loadEnv(*envPath)
-	cfg, err := config.LoadConfig(*cfgPath)
-	if err != nil {
-		log.Fatal(err)
+	configExplicit := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "config" {
+			configExplicit = true
+		}
+	})
+	var cfg *config.Config
+	if *echoMode && !configExplicit {
+		if _, err := os.Stat(*cfgPath); errors.Is(err, os.ErrNotExist) {
+			cfg = config.NewEchoConfig(*addrOverride)
+		}
+	}
+	if cfg == nil {
+		var err error
+		cfg, err = config.LoadConfig(*cfgPath)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if *echoMode {
+			cfg.EnableEcho()
+			if err := cfg.Validate(); err != nil {
+				log.Fatal(err)
+			}
+		}
+	}
+	if *addrOverride != "" {
+		cfg.Server.Addr = *addrOverride
 	}
 	if flag.Arg(0) == "check" { // 기동하지 않는다 — DB 는 읽기만(llmgw#42)
 		os.Exit(cmdCheck(cfg))

@@ -66,6 +66,13 @@ export LLMGW_UPSTREAM_KEY="<업스트림 키>"
 ./llmgw -config llmgw.local.toml serve
 ```
 
+업스트림 서버나 설정 파일 없이 더미 응답으로 테스트하려면 `-echo` 옵션을 사용합니다.
+
+```bash
+./llmgw -echo -addr 127.0.0.1:17903 serve
+./llmgw -echo call -route echo "테스트 질문"
+```
+
 ### 플래그 규칙
 
 - `-config`, `-env` 는 **서브커맨드 앞**에 위치해야 합니다.
